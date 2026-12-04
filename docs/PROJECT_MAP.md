@@ -5,7 +5,7 @@ This file is a pointer to the maintained source of truth. Detailed architecture,
 ## Repository landmarks
 
 - `src/pages/`, `src/components/`, `src/hooks/`, `src/services/`: React/Vite client.
-- `server/`, `server/routers/`, `server/lib/`: Express/tRPC API and server-side policy.
+- `server/`, `server/app.ts`, `server/routes/`, `server/realtime/`, `server/routers/`, `server/lib/`: Express/tRPC API, REST auth endpoints, WebSocket gateway and server-side policy.
 - `src/drizzle/schema.ts`, `drizzle/`, `scripts/`: database model, migrations, maintenance.
 - `src/tests/`, `server/__tests__/`, `tests/e2e/`: automated test suites.
 - `docs/`, `AGENTS.md`, `.agent/skills/`: project documentation, agent instructions, reusable domain safety skill.

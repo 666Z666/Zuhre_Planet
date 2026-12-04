@@ -17,6 +17,7 @@ Bu liste production hazırlığı kanıtı değildir. Öncelik ve kabul koşulla
 - [x] `npm run check:docs`, proje yerelinde yetişkin ilan güvenliği becerisi ve güncel kaynak haritası.
 - [x] `db:reset` şema düşürmeden önce yalnız development/test + loopback PostgreSQL + açık `ALLOW_DB_RESET=true` koşullarını doğrular; 12 saf regresyon testi remote/production ve hatalı hedefleri kapsar.
 - [x] Lint cleanup: doğrulanmış dead imports/locals kaldırıldı; admin filtre/API row, notification metadata, WebSocket, Scout action ve Button asChild sınırları güvenli tiplendi; regex/locale ve cookie preference erişilebilirliği düzeltildi (389 → 77 warning).
+- [x] Backend yapı düzeni: `server/server.ts` monoliti davranış koruyarak modüllere ayrıldı — `server/app.ts` (Express app factory + güvenlik middleware zinciri), `server/routes/auth.rest.ts` (REST `/api/auth/*` uçları), `server/routes/system.routes.ts` (health + konum sitemap), `server/realtime/websocket.ts` (WebSocket: origin kısıtı, çerez doğrulama, rate limit, presence). Giriş noktası `server/server.ts` ince bootstrap olarak kaldı; Docker/esbuild komutları değişmedi. Doğrulama: `npx tsc --noEmit -p tsconfig.server.json` (0 hata), `npx vitest run server/__tests__` (10 dosya / 89 test), eslint (0 uyarı), `npm run build:server` ve endpoint smoke testi (health, csrf, CSRF reddi, sitemap, tRPC health).
 
 ## Devam eden teknik işler
 

@@ -4,11 +4,11 @@ Bu belge, Zühre Planet içinde çalışan geliştirici ve ajanlar için repo-ye
 
 ## Project Map
 
-Ana uygulama `src/` altında yaşar. API ve tRPC akışı `server/` ile özellikle `server/routers/` içinde toplanır. Veritabanı şeması ve migration işleri `drizzle/` ve `src/drizzle/` altında durur. Uçtan uca senaryolar `tests/e2e/`, yardımcı otomasyonlar `scripts/`, kalıcı ürün dokümantasyonu `docs/` içindedir. Güncel bağlam için `docs/PROJE_HARITASI.md` kullan.
+Ana uygulama `src/` altında yaşar. API ve tRPC akışı `server/` ile özellikle `server/routers/` içinde toplanır; REST `/api/auth/*` uçları `server/routes/`, WebSocket `server/realtime/`, Express kurulumu `server/app.ts` içindedir. Veritabanı şeması ve migration işleri `drizzle/` ve `src/drizzle/` altında durur. Uçtan uca senaryolar `tests/e2e/`, yardımcı otomasyonlar `scripts/`, kalıcı ürün dokümantasyonu `docs/` içindedir. Güncel bağlam için `docs/PROJE_HARITASI.md` kullan.
 
 Etiketleri işin sınırını net tutmak için kullan:
 - `frontend`: `src/pages`, `src/components`, `src/styles`
-- `backend`: `server/`, `server/routers`
+- `backend`: `server/`, `server/app.ts`, `server/routes`, `server/realtime`, `server/routers`
 - `db`: `drizzle/`, `src/drizzle/`, `scripts/migrate.ts`
 - `e2e`: `tests/e2e/*.spec.ts`
 - `docs`: `docs/`, `README.md`
