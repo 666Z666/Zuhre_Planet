@@ -3,9 +3,6 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "bin": {
-    "zuhre": "./bin/zuhre.js"
-  },
   "scripts": {
     "dev": "vite",
     "dev:server": "tsx watch server/server.ts",
@@ -26,14 +23,6 @@
     "test:watch": "vitest --watch",
     "test:coverage": "vitest --coverage",
     "test:e2e": "playwright test",
-    "cli": "tsx cli/zuhre-cli.ts",
-    "zuhre": "tsx cli/zuhre-cli.ts",
-    "ai-local": "python cli/local-ai.py",
-    "local-ai": "python cli/local-ai.py chat",
-    "gen-image": "python cli/image-generator.py",
-    "gen-profile": "python cli/image-generator.py profile",
-    "gen-batch": "python cli/image-generator.py batch",
-    "sdxl-web": "python cli/image-generator.py web",
     "typecheck": "tsc --noEmit -p tsconfig.server.json && tsc --noEmit -p tsconfig.json",
     "typecheck:server": "tsc --noEmit -p tsconfig.server.json"
   },
