@@ -60,3 +60,7 @@ sdxl-outputs/
 
 # Manus calisma artiklari (pid vb.)
 .work/
+.manus/
+
+# Gecici ciktilar
+outputs/

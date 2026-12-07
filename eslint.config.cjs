@@ -4,7 +4,9 @@ const reactHooks = require('eslint-plugin-react-hooks');
 
 module.exports = [
   {
-    ignores: ['dist/**/*', 'node_modules/**/*', '.work/**/*', 'coverage/**/*', 'playwright-report/**/*'],
+    ignores: ['dist/**', 'node_modules/**', '.work/**', '.manus/**', 'outputs/**', 'coverage/**', 'playwright-report/**'],
+  },
+  {
     files: ['**/*.{js,ts,tsx}'],
     languageOptions: {
       parser: tsParser,
