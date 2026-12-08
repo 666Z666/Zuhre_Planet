@@ -14,6 +14,7 @@ Bu özet production hazırlığı kanıtı değildir. Öncelik ve kabul koşulla
 - [x] ESLint flat config: parser kapsamı ve ayrı global ignore bloğu; `.work/`, `dist/`, `node_modules/`, `coverage/`, `playwright-report/` kaynak taramasına karışmaz.
 - [x] 17 Kasım tasarım denetimi: demo keşif/hikâye içeriklerini boş durumla değiştirme; öz-beyan ile kimlik/yaş doğrulamasını ayırma; `SeductiveCard`/`StoryRing` klavye erişimi; Sakarya noindex önizlemesi.
 - [x] Aktif `StandardCard` üzerinde kaynaksız varsayılan puan/ücretleri ve doğrulanmış profil iddiasını kaldırma; filtre/rozet açıklamalarını platform işareti olarak netleştirme.
+- [x] Backend yapı düzeni: `server/server.ts` monoliti davranış koruyarak modüllere ayrıldı — `server/app.ts` (Express app factory + güvenlik middleware zinciri), `server/routes/auth.rest.ts` (REST `/api/auth/*` uçları), `server/routes/system.routes.ts` (health + konum sitemap), `server/realtime/websocket.ts` (WebSocket: origin kısıtı, çerez doğrulama, rate limit, presence). Giriş noktası `server/server.ts` ince bootstrap olarak kaldı; Docker/esbuild komutları değişmedi.
 
 ## Son yerel doğrulama — 14 Kasım 2026
 
