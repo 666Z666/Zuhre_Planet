@@ -1,38 +1,38 @@
-# Teknik İş Listesi — 10 Kasım 2026
+# Teknik İş Listesi — 17 Kasım 2026
 
-Bu liste production hazırlığı kanıtı değildir. Öncelik ve kabul koşullarının tek kaynağı [docs/ROADMAP.md](./docs/ROADMAP.md).
+Bu özet production hazırlığı kanıtı değildir. Öncelik ve kabul koşullarının tek kaynağı [docs/ROADMAP.md](./docs/ROADMAP.md).
 
-## Bu kalite turunda tamamlananlar
+## Tamamlananlar
 
-- [x] Age gate fail-closed storage davranışı, odağı yönetme ve self-attestation açıklaması; 18 yaşını kapsayan metin/storage anahtarı.
-- [x] Panic Protocol metin alanı, modal ve IME sırasında kısayolu engelliyor; regresyon testleri mevcut.
-- [x] Profil yapılandırılmış verisinden kaynağı olmayan fiziksel özellik/fiyat/yorum/doğrulanmışlık değerlerini temizle.
-- [x] Admin overview'dan ölçülmeyen gelir/aktif kullanıcı KPI'larını kaldır.
-- [x] Admin filtre/status eşlemesi, BAD_REQUEST doğrulaması, sayfalama ve rapor hedefi N+1 iyileştirmesi.
-- [x] Admin user/listing/review/report cevaplarında gerçek olmayan tarih/online/priority/fiyat alanlarını null olarak göster; favorite/contact sayaçlarını batch sorgula.
-- [x] Face mask overlay'i veri anonymize eden güvenlik özelliği gibi sunma; kaynak/yüklenen görseli değiştirmediğini görünür açıkla.
-- [x] No-op “Kanıtları Gör” rapor eylemini kaldır; kanıt görüntüleyici desteğinin olmadığını açıkla.
-- [x] Admin kişisel veri export'u kapsam ve denetim kaydı belirlenene kadar devre dışı bırak.
-- [x] ESLint flat config TS parser kapsamını bütün proje TS/TSX dosyalarına genişlet; strict lint'ten 2 parse/unused-directive hatasını gider (ilk lint baseline: 389 warning).
-- [x] `npm run check:docs`, proje yerelinde yetişkin ilan güvenliği becerisi ve güncel kaynak haritası.
-- [x] `db:reset` şema düşürmeden önce yalnız development/test + loopback PostgreSQL + açık `ALLOW_DB_RESET=true` koşullarını doğrular; 12 saf regresyon testi remote/production ve hatalı hedefleri kapsar.
-- [x] Lint cleanup: doğrulanmış dead imports/locals kaldırıldı; admin filtre/API row, notification metadata, WebSocket, Scout action ve Button asChild sınırları güvenli tiplendi; regex/locale ve cookie preference erişilebilirliği düzeltildi (389 → 77 warning).
+- [x] Age gate storage/odak ve 18+ öz-beyan açıklaması; Panic Protocol bağlam koruması ve regresyon testleri.
+- [x] Profil yapılandırılmış verisinden kaynaksız fiziksel özellik/fiyat/yorum/doğrulanmışlık alanlarını temizleme; ölçülmeyen admin gelir/aktif kullanıcı KPI'larını kaldırma.
+- [x] Admin filtre/status eşlemesi, BAD_REQUEST doğrulaması, sayfalama ve rapor hedefi N+1 iyileştirmesi; gerçek olmayan tarih/online/priority/fiyatı unknown/null gösterme.
+- [x] No-op “Kanıtları Gör” eylemi ve kapsam/audit akışı olmayan kişisel veri export'unu kapatma; face-mask overlay'in kaynak/yüklenen görseli anonimize etmediğini belirtme.
+- [x] `db:reset` için development/test, loopback PostgreSQL ve açık `ALLOW_DB_RESET=true` koruması; remote/production hedeflerini reddeden regresyon testleri.
+- [x] 13 Kasım bölgesel preview: aynı ana uygulamada beş şehir, noindex rotalar ve örnek aday etiketleri; gerçek ilan, indeksleme veya sıralama iddiası yok.
+- [x] 14 Kasım teslim ZIP'inden seçici birleştirme: `SkipLink`, tekil `#main-content` landmarkı, navigasyon/age-gate klavye odağı ve noindex metadata testleri.
+- [x] ESLint flat config: parser kapsamı ve ayrı global ignore bloğu; `.work/`, `dist/`, `node_modules/`, `coverage/`, `playwright-report/` kaynak taramasına karışmaz.
+- [x] 17 Kasım tasarım denetimi: demo keşif/hikâye içeriklerini boş durumla değiştirme; öz-beyan ile kimlik/yaş doğrulamasını ayırma; `SeductiveCard`/`StoryRing` klavye erişimi; Sakarya noindex önizlemesi.
+- [x] Aktif `StandardCard` üzerinde kaynaksız varsayılan puan/ücretleri ve doğrulanmış profil iddiasını kaldırma; filtre/rozet açıklamalarını platform işareti olarak netleştirme.
 
-## Devam eden teknik işler
+## Son yerel doğrulama — 14 Kasım 2026
 
-- [ ] Drizzle şemasıyla migrasyon zincirini disposable test DB'sinde karşılaştır; boş kurulum/upgrade/rollback provası yap.
-- [ ] Disposable PostgreSQL hizmeti bulunduğunda migrasyon zincirini gerçek DB'de doğrula; bu makinede Docker/psql yoktu, henüz DB entegrasyon testi çalıştırılmadı.
-- [ ] Admin mutasyonları ve `publicListingCondition` için gerçek DB/API integration testleri ekle.
-- [ ] `npm run lint:strict` kalan 61 warning (10 Kasım 2026 son ölçüm; 0 error): unused-symbol/API-prop, explicit-any sözleşmeleri ve 1 generic hook dependency uyarısı. Kapatma/ignore yerine kaynağı doğrula; hook uyarısı `src/hooks/admin/useAdminBase.ts` çağrılarındaki sabit kullanım şekilleriyle ayrıca tasarlanmalı.
-- [ ] CI: lockfile `npm ci`, check:docs, typecheck, unit, lint, build ve ayrı test DB E2E.
-- [ ] Büyük bundle/performans bütçesi: `Sparkles` (three + @react-three) 808.03 kB, gzip 218.62 kB. Yalnız ana sayfanın lazy 3D sahnesiyle yüklenir; ilk yükte modulepreload edilmez. 3D paketlerini `manualChunks`'a koymayın — her sayfada önceden yüklenip ilk yükü ~860 kB artırır (Manus turu 4'te denendi, geri alındı).
+- `npm.cmd run typecheck`: başarılı.
+- `npm.cmd run test:ci`: 29 dosya, 166 test başarılı.
+- `npm.cmd run lint:strict`: 0 warning, 0 error.
+- `npm.cmd run build`: client/server başarılı; `Texture` chunk 901.58 kB, gzip 244.86 kB ve 600 kB uyarı eşiği üzeri.
+- Loopback Preview: `/`, `/bolgeler/istanbul/kadikoy`, `/manus-routes.json` HTTP 200; manifest 80 kaynak rotasıyla eşleşiyor; başlangıç HTML'inde `noindex,nofollow` var.
+- Playwright paketi mevcut, fakat Chromium executable ve PATH'te system browser yok. E2E/screenshot çalıştırılmadı ve browser kurulmadı; ZIP raporundaki önceki Chromium smoke iddiası bu Windows çalışma ortamında bağımsız olarak tekrar edilmedi.
 
-## Yayın kapıları
+## Açık işler ve yayın kapıları
 
-- [ ] Hukuk, yaş/kimlik güvencesi, rıza, şikâyet/escalation, KVKK/veri saklama ve incident planı yazılı onay.
-- [ ] Production secret manager, rotasyon, backup/restore, MFA, monitoring ve on-call.
-- [ ] Media ingest/moderasyon/takedown ancak privacy-safe operasyon ve hukuk onayından sonra.
-- [ ] Payment, chat, analytics veya SEO yalnız ürün/hukuk onayı ve uçtan uca test sonrası.
-- [ ] Similarweb/traffic çalışması için doğrulanmış alan adı gerekir; bu teslimde ölçüm yapılmadı.
+- Drizzle migration boş kurulum/upgrade/rollback provası ve production dışı disposable PostgreSQL entegrasyon testleri.
+- CI ve ayrılmış test DB ile E2E; doğrulanmış domain/Core Web Vitals verisiyle performans ölçümü.
+- Hukuk, gerçek yaş/kimlik güvencesi, ilan sahibinin rızası, moderasyon/takedown/appeal, veri saklama/ihlâl planı, secret/MFA/backup/monitoring/incident onayı.
+- SEO `noindex` kapısı ve production/domainden bağımsızlık korunur; bu turda migration, production DB, DNS, checkpoint veya public yayın yapılmadı.
 
-İlk sıradaki aksiyonlar ve kabul kriterleri: [Yol haritası](./docs/ROADMAP.md).
+Öncelik/acceptance: [Yol haritası](./docs/ROADMAP.md); mimari: [Proje haritası](./docs/PROJE_HARITASI.md).
+
+## Son yerel doğrulama — 17 Kasım 2026
+
+`npm.cmd run test:ci`: 33 dosya/171 test başarılı. `npm.cmd run typecheck`, `npm.cmd run lint:strict` (0 warning/0 error), `npm.cmd run check:docs` (9 Markdown belgesi) ve `npm.cmd run build` başarılı. Vite, `Texture` chunk’ı 901.58 kB (gzip 244.86 kB) için 600 kB uyarı eşiğinin aşıldığını bildirdi. Chromium/E2E ve screenshot yapılmadı; `git diff --check` depo Git checkout olmadığı için çalıştırılamadı. Gerçek yaş/kimlik güvencesi, simüle doğrulama akışı ve production yayın kapıları açık.

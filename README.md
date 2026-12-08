@@ -58,7 +58,7 @@ npm run check:docs
 npm run build
 ```
 
-`npm run lint` ve `npm run lint:strict` komutları repo genelindeki mevcut ESLint kapsamını tarar; bilinen ESLint yapılandırma/uyarı borcu henüz temizlenmemiştir. Bu nedenle lint sonucu temizmiş gibi kabul etmeyin; release öncesi [roadmap'teki lint/CI maddelerini](./docs/ROADMAP.md) tamamlayın. `npm run test:e2e` yalnızca ayrılmış ve güvenli test DB'si/yapılandırmasıyla çalıştırılmalıdır; production verisine karşı çalıştırmayın.
+`npm run lint` ve `npm run lint:strict` ESLint kontrolleridir. `npm run lint:strict` 14 Kasım 2026'da yerel kaynak ağacında 0 uyarı/0 hata ile geçti; `dist/`, `node_modules/`, `.work/`, `coverage/` ve `playwright-report/` global olarak lint dışındadır. Sonraki değişikliklerde lint'i yeniden çalıştırın. `npm run test:e2e` yalnızca ayrılmış ve güvenli test DB'si/yapılandırmasıyla çalıştırılmalıdır; production verisine karşı çalıştırmayın.
 
 `npm run db:reset` `public` şemasını geri alınamaz biçimde siler. Komut yalnız `NODE_ENV=development` veya `test`, loopback PostgreSQL URL'si ve açık `ALLOW_DB_RESET=true` onayıyla çalışır; yine de yalnız atılabilir veritabanında kullanın. PowerShell örneği:
 
@@ -81,7 +81,7 @@ Bu koruma production/staging ya da uzak DB hedeflerini reddeder; gerçek veri i�
 
 ## Trafik ve pazar araştırması
 
-Bu kopyada doğrulanmış production alan adı veya Similarweb trafik verisi bulunmuyor; bu teslimde trafik/rekabet metriği üretilmedi. Alan adı ve yetkili kapsam netleştiğinde Similarweb tahminleri kaynak, tarih ve sınırlılıklarıyla ayrı raporlanmalı; tahminleri birinci taraf analitik/veri gibi sunmamalıdır.
+Bu kopyada doğrulanmış production alan adı veya Similarweb trafik verisi bulunmuyor; dış kaynaklı arama/rekabet analizi ayrıca kaynak ve sınırlılıklarıyla raporlanmalıdır. Similarweb tahminleri birinci taraf analitik/veri gibi sunulmamalıdır.
 
 ## Proje içi beceri
 
