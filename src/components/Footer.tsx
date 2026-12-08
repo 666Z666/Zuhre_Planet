@@ -1,14 +1,12 @@
 import React from 'react';
 import { Link } from 'wouter';
-import { motion } from 'framer-motion';
 import { 
   Instagram, 
   Twitter, 
   Send, 
-  ShieldCheck, 
+  Info,
   Globe,
-  Mail,
-  PhoneCall
+  Mail
 } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
 import { ThemeIcon } from './ui/ThemeIcon';
@@ -19,28 +17,24 @@ export function Footer() {
     {
       title: 'KEŞFET',
       links: [
-        { name: 'Elite Katalog', path: ROUTES.CATALOG },
-        { name: 'VIP Üyelik', path: ROUTES.VIP },
-        { name: 'Galaxy Magazine', path: ROUTES.BLOG },
-        { name: 'Trendler', path: ROUTES.CATALOG },
+        { name: 'Şehirler', path: ROUTES.REGIONS },
+        { name: 'İlan vitrini', path: ROUTES.CATALOG },
       ],
     },
     {
-      title: 'KURUMSAL',
+      title: 'YARDIM',
       links: [
-        { name: 'Hakkımızda', path: '/about' },
-        { name: 'Nasıl Çalışır?', path: '/how-it-works' },
-        { name: 'Üyelik Paketleri', path: ROUTES.PRICING },
-        { name: 'İş Ortaklığı', path: ROUTES.CONTACT },
+        { name: 'Güvenlik rehberi', path: ROUTES.SAFETY },
+        { name: 'Destek', path: ROUTES.SUPPORT },
       ],
     },
     {
-      title: 'GÜVENLİK',
+      title: 'YASAL',
       links: [
-        { name: 'Güvenlik Rehberi', path: '/safety' },
-        { name: 'KVKK', path: '/kvkk' },
-        { name: 'Gizlilik Politikası', path: '/privacy' },
-        { name: 'Çerez Ayarları', path: '/cookies' },
+        { name: 'Kullanım koşulları', path: ROUTES.TERMS },
+        { name: 'Gizlilik politikası', path: ROUTES.PRIVACY },
+        { name: 'KVKK', path: ROUTES.KVKK },
+        { name: 'Çerez politikası', path: ROUTES.COOKIE_POLICY },
       ],
     },
   ];
@@ -57,8 +51,8 @@ export function Footer() {
               <div className="flex items-center gap-4">
                  <Logo size={64} showTagline />
               </div>
-              <p className="max-w-md text-xs sm:text-sm font-black italic uppercase tracking-widest text-white/30 leading-loose">
-                 Galaksinin en seçkin escort platformu. Lüks, gizlilik ve 3D teknolojisinin birleştiği tek nokta.
+              <p className="max-w-md text-xs sm:text-sm font-black italic uppercase tracking-widest text-white/50 leading-loose">
+                 Yetişkin ilan dizini. 18+ erişim adımı kullanıcı öz-beyanına dayanır.
               </p>
               <div className="flex gap-3 sm:gap-4">
                  {[
@@ -124,23 +118,12 @@ export function Footer() {
                     <Mail className="w-4 h-4 text-primary" />
                     <span className="text-[10px] font-black tracking-widest italic uppercase">Support@zuhre.planet</span>
                  </div>
-                 <div className="flex items-center gap-3 text-white/40">
-                    <PhoneCall className="w-4 h-4 text-primary" />
-                    <span className="text-[10px] font-black tracking-widest italic uppercase">+90 212 ... .. ..</span>
-                 </div>
                  <div className="p-6 rounded-[2rem] bg-white/5 border border-white/5 backdrop-blur-md">
                     <div className="flex items-center gap-2 mb-2">
-                       <ShieldCheck className="w-4 h-4 text-primary" />
-                       <span className="text-[9px] font-black text-white italic uppercase tracking-tighter">Verified Secure</span>
+                       <Info className="w-4 h-4 text-primary" aria-hidden="true" />
+                       <span className="text-[9px] font-black text-white italic uppercase tracking-tighter">Yaş ve kimlik beyanı</span>
                     </div>
-                    <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
-                       <motion.div 
-                         initial={{ width: 0 }}
-                         whileInView={{ width: '100%' }}
-                         transition={{ duration: 2 }}
-                         className="h-full bg-primary"
-                       />
-                    </div>
+                    <p className="text-xs leading-5 text-white/60">18+ adımı öz-beyandır; kimlik veya gerçek yaş doğrulaması değildir.</p>
                  </div>
               </div>
            </div>
@@ -158,8 +141,7 @@ export function Footer() {
            
            <div className="flex items-center gap-8">
               <div className="flex items-center gap-3 px-6 py-2 rounded-full bg-white/5 border border-white/10">
-                 <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                 <span className="text-[9px] font-black text-white/50 italic uppercase tracking-widest leading-none">SYSTEM STATUS: OPTIMAL</span>
+                 <span className="text-[9px] font-black text-white/50 italic uppercase tracking-widest leading-none">ARAMA MOTORU İNDEKSLEMESİ: KAPALI</span>
               </div>
            </div>
         </div>

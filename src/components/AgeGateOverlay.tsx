@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ShieldAlert, CheckCircle2 } from 'lucide-react';
 import { BRAND } from '@/config/brand';
 
@@ -18,6 +18,7 @@ export function AgeGateOverlay() {
   const [isVisible, setIsVisible] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (!readAgeConsent()) setIsVisible(true);
@@ -26,7 +27,14 @@ export function AgeGateOverlay() {
   useEffect(() => {
     if (!isVisible) {
       const previous = returnFocusRef.current;
-      if (previous?.isConnected) previous.focus();
+      if (previous) {
+        returnFocusRef.current = null;
+        if (previous.isConnected && previous !== document.body) {
+          previous.focus();
+        } else {
+          document.querySelector<HTMLElement>('.skip-link')?.focus();
+        }
+      }
       return;
     }
 
@@ -83,10 +91,10 @@ export function AgeGateOverlay() {
         <motion.div
           ref={dialogRef}
           tabIndex={-1}
-          initial={{ opacity: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0, filter: 'blur(16px)', scale: 1.04 }}
-          transition={{ duration: 0.9, ease: 'easeInOut' }}
+          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, filter: 'blur(16px)', scale: 1.04 }}
+          transition={{ duration: prefersReducedMotion ? 0.01 : 0.9, ease: 'easeInOut' }}
           className="fixed inset-0 z-[1000] flex items-start md:items-center justify-center overflow-y-auto app-background backdrop-blur-2xl p-4 sm:p-6"
           role="dialog"
           aria-modal="true"
@@ -97,17 +105,17 @@ export function AgeGateOverlay() {
             <motion.img
               src={BRAND.assets.heroLogo}
               alt="Zühre Planet"
-              initial={{ y: 24, opacity: 0 }}
+              initial={prefersReducedMotion ? false : { y: 24, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.2, duration: 0.8 }}
+              transition={{ delay: prefersReducedMotion ? 0 : 0.2, duration: prefersReducedMotion ? 0.01 : 0.8 }}
               className="mx-auto w-full max-w-[160px] sm:max-w-[240px] md:max-w-[420px] rounded-[1.5rem] md:rounded-[2rem] shadow-[0_30px_80px_-30px_hsl(var(--brand-emerald)/0.6)]"
               draggable={false}
             />
 
             <motion.div
-              initial={{ y: 24, opacity: 0 }}
+              initial={prefersReducedMotion ? false : { y: 24, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.4, duration: 0.8 }}
+              transition={{ delay: prefersReducedMotion ? 0 : 0.4, duration: prefersReducedMotion ? 0.01 : 0.8 }}
               className="space-y-5 md:space-y-8 text-center md:text-left"
             >
               <div className="space-y-3 md:space-y-4">
