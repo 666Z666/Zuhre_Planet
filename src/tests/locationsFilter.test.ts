@@ -20,8 +20,12 @@ describe('konum çözümleme', () => {
 
 describe('MockListingService filtreleri', () => {
   const svc = new MockListingService();
-  it('filtresiz tüm demo ilanları döner', async () => {
-    expect((await svc.getListings()).length).toBeGreaterThan(0);
+  it('filtresiz yalnız Anadolu Yakası kapsamındaki demo ilanları döner', async () => {
+    const listings = await svc.getListings();
+    expect(listings.length).toBeGreaterThan(0);
+    expect(listings.every((listing) => listing.city === 'İstanbul' && listing.district === 'Kadıköy')).toBe(true);
+    expect(await svc.getListingById('1')).toBeNull();
+    expect((await svc.getListingById('2'))?.district).toBe('Kadıköy');
   });
   it('yaş alt sınırı uygulanır', async () => {
     const all = await svc.getListings();

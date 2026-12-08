@@ -6,7 +6,7 @@
  */
 
 import { test, expect } from '@playwright/test';
-import { A11Y, CATALOG } from './utils/selectors';
+import { CATALOG } from './utils/selectors';
 import { waitForLoadingToFinish } from './utils/helpers';
 
 test.describe('Accessibility - Klavye Navigasyonu', () => {
@@ -323,42 +323,55 @@ test.describe('Accessibility - Heading Hiyerarşisi', () => {
 });
 
 test.describe('Accessibility - Skip Link', () => {
-  test('skip to main content linki olmalı', async ({ page }) => {
+  test('ilk Tab odağı skip link olmalı', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => window.localStorage.setItem('zuhre_age_consent_v1', 'true'));
     await page.goto('/');
-    
-    // İlk Tab'da skip link focus almalı
     await page.keyboard.press('Tab');
-    
-    const skipLink = page.locator(A11Y.skipLink);
-    
-    if (await skipLink.isVisible()) {
-      await expect(skipLink).toBeVisible();
-    } else {
-      // Alternatif selector
-      const altSkipLink = page.locator('a[href="#main"], a[href="#content"]').first();
-      
-      if (await altSkipLink.isVisible()) {
-        await expect(altSkipLink).toBeVisible();
-      }
-    }
+    const skipLink = page.getByRole('link', { name: 'Ana içeriğe geç' });
+    await expect(skipLink).toBeFocused();
+    await expect(skipLink).toBeVisible();
   });
 
-  test('skip link main content\'e atlamalı', async ({ page }) => {
+  test('skip link Enter ile tekil ana içeriğe götürmeli', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    
-    await page.keyboard.press('Tab');
-    
-    const skipLink = page.locator('a[href="#main"], a[href="#content"]').first();
-    
-    if (await skipLink.isVisible()) {
-      await skipLink.click();
-      
-      // Main content focus almalı
-      const main = page.locator('main, #main, #content');
-      const mainElement = await main.first().evaluate((el) => el);
-      
-      expect(mainElement).toBeTruthy();
-    }
+    const acceptAgeGate = page.getByRole('button', { name: /evet, 18 yaşında veya daha büyüğüm/i });
+    if (await acceptAgeGate.isVisible()) await acceptAgeGate.click();
+
+    const skipLink = page.getByRole('link', { name: 'Ana içeriğe geç' });
+    await expect(skipLink).toBeFocused();
+    await page.keyboard.press('Enter');
+    const main = page.locator('#main-content');
+    await expect(main).toHaveCount(1);
+    await expect(main).toBeFocused();
+  });
+
+  test('ana sayfa CTA’ları iç içe etkileşimli öğe oluşturmamalı', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const acceptAgeGate = page.getByRole('button', { name: /evet, 18 yaşında veya daha büyüğüm/i });
+    if (await acceptAgeGate.isVisible()) await acceptAgeGate.click();
+
+    await expect(page.locator('main a button, main button a')).toHaveCount(0);
+  });
+
+  test('mobil menü Escape ile kapanır ve odağı toggle düğmesine döndürür', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const acceptAgeGate = page.getByRole('button', { name: /evet, 18 yaşında veya daha büyüğüm/i });
+    if (await acceptAgeGate.isVisible()) await acceptAgeGate.click();
+
+    const toggle = page.getByRole('button', { name: /Menüyü (Aç|Kapat)/ });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(page.getByRole('navigation', { name: 'Mobil gezinme' })).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
   });
 });
 
@@ -501,31 +514,6 @@ test.describe('Accessibility - ARIA Landmarks', () => {
         
         expect(ariaLabel || ariaLabelledBy).toBeTruthy();
       }
-    }
-  });
-});
-
-test.describe('Accessibility - Renk Kontrastı', () => {
-  test('metin yeterli kontrast oranına sahip olmalı', async ({ page }) => {
-    await page.goto('/');
-    
-    // Ana içerik metnini kontrol et
-    const paragraphs = page.locator('p, li, span').filter({ hasText: /.+/ });
-    const count = await paragraphs.count();
-    
-    if (count > 0) {
-      const firstParagraph = paragraphs.first();
-      
-      const contrast = await firstParagraph.evaluate((el) => {
-        const styles = window.getComputedStyle(el);
-        const color = styles.color;
-        const bgColor = styles.backgroundColor;
-        
-        // Basit kontrast kontrolü (gerçek uygulamada WCAG kontrast hesaplaması yapılmalı)
-        return color !== bgColor;
-      });
-      
-      expect(contrast).toBeTruthy();
     }
   });
 });

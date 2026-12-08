@@ -19,8 +19,8 @@ describe('slugOf', () => {
 
 describe('locationIndexable', () => {
   it('indeksleme kapalıysa asla indekslenmez', () => expect(locationIndexable(50, false)).toBe(false));
-  it('az ilanlı sayfa indekslenmez', () => {
+  it('bu yayına hazırlık aşamasında indeksleme değişkeninden bağımsız olarak kapalı kalır', () => {
     expect(locationIndexable(2, true)).toBe(false);
-    expect(locationIndexable(3, true)).toBe(true);
+    expect(locationIndexable(3, true)).toBe(false);
   });
 });
