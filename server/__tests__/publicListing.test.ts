@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PgDialect } from 'drizzle-orm/pg-core';
+import { LAUNCH_CITY_NAME, LAUNCH_DISTRICT_NAMES } from '@/data/launchRegion';
 import { canPublishListing, getListingStatus, publicListingCondition } from '../lib/publicListing';
 
 describe('public listing publication gate', () => {
@@ -17,22 +18,25 @@ describe('public listing publication gate', () => {
     expect(query.sql).toContain('visibility_status');
     expect(query.sql).toContain('verification_status');
     expect(query.sql).toContain('age');
-    expect(query.params).toEqual(['public', 'approved', 18]);
+    expect(query.sql).toContain('city');
+    expect(query.sql).toContain('district');
+    expect(query.params).toEqual(['public', 'approved', 18, LAUNCH_CITY_NAME, ...LAUNCH_DISTRICT_NAMES]);
   });
 });
 
 describe('admin ilan durum etiketi', () => {
   it('aktif etiketi yalnız yayın kapısını geçen ilana verilir', () => {
-    expect(getListingStatus({ verificationStatus: 'approved', visibilityStatus: 'public', age: 25 })).toBe('active');
+    expect(getListingStatus({ verificationStatus: 'approved', visibilityStatus: 'public', age: 25, city: 'İstanbul', district: 'Kadıköy' })).toBe('active');
   });
 
   it('public ama onaysız veya yaşı eksik/18 altı ilan aktif görünmez', () => {
-    expect(getListingStatus({ verificationStatus: 'pending_admin', visibilityStatus: 'public', age: 25 })).toBe('pending');
-    expect(getListingStatus({ verificationStatus: 'approved', visibilityStatus: 'public', age: null })).toBe('hidden');
-    expect(getListingStatus({ verificationStatus: 'approved', visibilityStatus: 'public', age: 17 })).toBe('hidden');
+    expect(getListingStatus({ verificationStatus: 'pending_admin', visibilityStatus: 'public', age: 25, city: 'İstanbul', district: 'Kadıköy' })).toBe('pending');
+    expect(getListingStatus({ verificationStatus: 'approved', visibilityStatus: 'public', age: null, city: 'İstanbul', district: 'Kadıköy' })).toBe('hidden');
+    expect(getListingStatus({ verificationStatus: 'approved', visibilityStatus: 'public', age: 17, city: 'İstanbul', district: 'Kadıköy' })).toBe('hidden');
+    expect(getListingStatus({ verificationStatus: 'approved', visibilityStatus: 'public', age: 25, city: 'İstanbul', district: 'Şişli' })).toBe('hidden');
   });
 
   it('reddedilen ilan her durumda rejected olur', () => {
-    expect(getListingStatus({ verificationStatus: 'rejected', visibilityStatus: 'public', age: 30 })).toBe('rejected');
+    expect(getListingStatus({ verificationStatus: 'rejected', visibilityStatus: 'public', age: 30, city: 'İstanbul', district: 'Kadıköy' })).toBe('rejected');
   });
 });

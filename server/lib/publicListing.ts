@@ -1,6 +1,7 @@
-import { and, eq, gte } from 'drizzle-orm';
+import { and, eq, gte, inArray } from 'drizzle-orm';
 import * as schema from '@/drizzle/schema';
 import { MIN_AGE } from './listing';
+import { isLaunchLocation, LAUNCH_CITY_NAME, LAUNCH_DISTRICT_NAMES } from '@/data/launchRegion';
 
 /** İlan yalnız admin onaylı, görünür ve en az 18 yaş bilgisi mevcutsa yayınlanabilir. */
 export function canPublishListing(age: number | null | undefined): boolean {
@@ -15,9 +16,16 @@ export function getListingStatus(profile: {
   verificationStatus: string | null;
   visibilityStatus: string | null;
   age: number | null | undefined;
+  city: string | null | undefined;
+  district: string | null | undefined;
 }): 'active' | 'hidden' | 'pending' | 'rejected' {
   if (profile.verificationStatus === 'rejected') return 'rejected';
-  if (profile.visibilityStatus === 'public' && profile.verificationStatus === 'approved' && canPublishListing(profile.age)) {
+  if (
+    profile.visibilityStatus === 'public' &&
+    profile.verificationStatus === 'approved' &&
+    canPublishListing(profile.age) &&
+    isLaunchLocation(profile.city, profile.district)
+  ) {
     return 'active';
   }
   if (profile.verificationStatus === 'approved') return 'hidden';
@@ -31,5 +39,7 @@ export function publicListingCondition() {
     eq(profile.visibilityStatus, 'public'),
     eq(profile.verificationStatus, 'approved'),
     gte(profile.age, MIN_AGE),
+    eq(profile.city, LAUNCH_CITY_NAME),
+    inArray(profile.district, LAUNCH_DISTRICT_NAMES),
   )!;
 }

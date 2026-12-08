@@ -30,6 +30,7 @@ import { normalizeEmail, isDisposableEmail } from './lib/email';
 import { checkLoginRate, checkRegisterRate, TOO_MANY_ATTEMPTS } from './lib/authRateLimit';
 import { buildLocationSitemap, seoIndexingEnabled } from './lib/listing';
 import { publicListingCondition } from './lib/publicListing';
+import { validateEscortRegistrationProfile } from './lib/registrationProfile';
 import { blindIndex } from './lib/contactCrypto';
 import { sql as dsql, and as dand } from 'drizzle-orm';
 
@@ -204,6 +205,12 @@ app.post('/api/auth/register', async (req: Request, res: Response) => {
     }
 
     const normalizedRole = role === 'escort' ? 'escort' : 'customer';
+    const escortProfile = normalizedRole === 'escort'
+      ? validateEscortRegistrationProfile(req.body?.profile)
+      : undefined;
+    if (normalizedRole === 'escort' && !escortProfile) {
+      return res.status(400).json({ message: 'Escort kaydı için 18+ yaş beyanı ve Anadolu Yakası ilçesi seçmelisiniz.' });
+    }
 
     const existingUser = await db.query.users.findFirst({
       where: eq(schema.users.email, email),
@@ -235,11 +242,13 @@ app.post('/api/auth/register', async (req: Request, res: Response) => {
       isProfileComplete: true,
     }).returning();
 
-    if (normalizedRole === 'escort') {
+    if (normalizedRole === 'escort' && escortProfile) {
       await db.insert(schema.escortProfiles).values({
         userId: newUser.id,
         stageName: newUser.fullName ?? 'Escort',
-        city: 'İstanbul',
+        age: escortProfile.age,
+        city: escortProfile.city,
+        district: escortProfile.district,
         visibilityStatus: 'hidden',
       }).onConflictDoNothing();
     } else {

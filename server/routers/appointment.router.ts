@@ -3,8 +3,17 @@ import { router, protectedProcedure } from '../router.core';
 import { z } from 'zod';
 import { db } from '@/drizzle/db';
 import * as schema from '@/drizzle/schema';
-import { eq, and, or, desc, sql, type SQL } from 'drizzle-orm';
+import { eq, and, or, desc, type SQL } from 'drizzle-orm';
 import { TRPCError } from '@trpc/server';
+
+const APPOINTMENT_WRITE_DISABLED_MESSAGE = 'Platform üzerinden randevu oluşturma, onaylama veya durum güncelleme yapılamaz.';
+
+function rejectAppointmentWrite(): never {
+  throw new TRPCError({
+    code: 'FORBIDDEN',
+    message: APPOINTMENT_WRITE_DISABLED_MESSAGE,
+  });
+}
 
 export const appointmentRouter = router({
   create: protectedProcedure
@@ -18,13 +27,10 @@ export const appointmentRouter = router({
         price: z.number(),
       })
     )
-    .mutation(async () => {
-      // Platform randevu/rezervasyon almaz (TCK m.227 aracılık riski; Kaptan kararı, Kasım 2026).
+    .mutation(() => {
+      // Ürün sınırı: platform randevu/rezervasyon akışını yönetmez; hukuk/uyum kapsamı bağımsız incelemeye tabidir.
       // İletişim yalnız ilan sahibiyle doğrudan kurulur (contact.reveal).
-      throw new TRPCError({
-        code: 'FORBIDDEN',
-        message: 'Platform üzerinden randevu alınmıyor. İlan sahibiyle doğrudan iletişime geçin.',
-      });
+      rejectAppointmentWrite();
     }),
 
   list: protectedProcedure
@@ -81,78 +87,7 @@ export const appointmentRouter = router({
         status: z.enum(schema.appointmentStatusEnum.enumValues),
       })
     )
-    .mutation(async ({ ctx, input }) => {
-      const { appointmentId, status } = input;
-      const userId = ctx.user.id;
-
-      const [appointment] = await db.select().from(schema.appointments).where(eq(schema.appointments.id, appointmentId));
-
-      if (!appointment) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Randevu bulunamadı.' });
-      }
-
-      // appointments.escortId = escortProfiles.id (NOT users.id) — resolve correctly
-      let isEscortOwner = false;
-      if (ctx.user.role === 'escort') {
-        const escortProfile = await db.query.escortProfiles.findFirst({
-          where: eq(schema.escortProfiles.userId, userId),
-          columns: { id: true },
-        });
-        isEscortOwner = escortProfile?.id === appointment.escortId;
-      }
-
-      if (appointment.customerId !== userId && !isEscortOwner) {
-        throw new TRPCError({ code: 'FORBIDDEN', message: 'Bu randevuyu güncelleme yetkiniz yok.' });
-      }
-
-      if (status === 'confirmed' && !isEscortOwner) {
-          throw new TRPCError({ code: 'FORBIDDEN', message: 'Sadece escort randevuyu onaylayabilir.' });
-      }
-
-      const [updatedAppointment] = await db.update(schema.appointments)
-        .set({ status })
-        .where(eq(schema.appointments.id, appointmentId))
-        .returning();
-
-      // --- GAMIFICATION: Randevu tamamlandığında Sadakat Puanı ekle ---
-      if (status === 'completed' && appointment.status !== 'completed') {
-          const escortProfile = await db.query.escortProfiles.findFirst({
-              where: eq(schema.escortProfiles.id, appointment.escortId!)
-          });
-
-          // Escort için puan
-          if (escortProfile) {
-              await db.update(schema.users)
-                  .set({ loyaltyPoints: sql`${schema.users.loyaltyPoints} + 100` })
-                  .where(eq(schema.users.id, escortProfile.userId));
-                  
-              await db.insert(schema.loyaltyTransactions).values({
-                  userId: escortProfile.userId,
-                  amount: 100,
-                  type: 'earn',
-                  description: 'Randevu başarıyla tamamlandı',
-                  relatedAppointmentId: appointment.id
-              });
-          }
-
-          // Müşteri için puan
-          if (appointment.customerId) {
-              await db.update(schema.users)
-                  .set({ loyaltyPoints: sql`${schema.users.loyaltyPoints} + 100` })
-                  .where(eq(schema.users.id, appointment.customerId));
-                  
-              await db.insert(schema.loyaltyTransactions).values({
-                  userId: appointment.customerId,
-                  amount: 100,
-                  type: 'earn',
-                  description: 'Hizmet alımı tamamlandı',
-                  relatedAppointmentId: appointment.id
-              });
-          }
-      }
-
-      return updatedAppointment;
-    }),
+    .mutation(() => rejectAppointmentWrite()),
 });
 
 export type AppointmentRouter = typeof appointmentRouter;
