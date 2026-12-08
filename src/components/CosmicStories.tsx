@@ -35,8 +35,13 @@ export function CosmicStories({ storyGroups, initialGroupIndex = 0, onClose }: C
   const [reactions, setReactions] = useState<{ id: number, emoji: string }[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useTheme();
+
+  useEffect(() => {
+    dialogRef.current?.focus();
+  }, []);
 
   const currentGroup = storyGroups[currentGroupIdx];
   const currentItem = currentGroup?.items[currentItemIdx];
@@ -144,6 +149,14 @@ export function CosmicStories({ storyGroups, initialGroupIndex = 0, onClose }: C
   return (
     <AnimatePresence>
       <motion.div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Hikâye görüntüleyici: ${currentGroup.userName}`}
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') onClose();
+        }}
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}

@@ -6,6 +6,7 @@ import { FormData } from '@/hooks/useEscortRegisterForm';
 
 interface Step6Props {
   formData: FormData;
+  setFormData: React.Dispatch<React.SetStateAction<FormData>>;
   isLoading: boolean;
   onSubmit: () => void;
   onBack: () => void;
@@ -13,6 +14,7 @@ interface Step6Props {
 
 export const Step6ReviewConfirm = ({
   formData,
+  setFormData,
   isLoading,
   onSubmit,
   onBack
@@ -37,7 +39,7 @@ export const Step6ReviewConfirm = ({
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Telefon:</span>
-            <span className="font-medium">{formData.phone} ✓</span>
+            <span className="font-medium">{formData.phone}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Yaş:</span>
@@ -74,6 +76,8 @@ export const Step6ReviewConfirm = ({
         <input
           type="checkbox"
           id="terms-escort"
+          checked={formData.termsAccepted}
+          onChange={(event) => setFormData((previous) => ({ ...previous, termsAccepted: event.target.checked }))}
           className="w-5 h-5 rounded border-border mt-0.5 flex-shrink-0"
           required
         />
@@ -96,7 +100,7 @@ export const Step6ReviewConfirm = ({
         <Button
           type="button"
           onClick={onSubmit}
-          disabled={isLoading}
+          disabled={isLoading || !formData.termsAccepted}
           className="flex-1 bg-gradient-to-r from-primary to-accent"
         >
           {isLoading ? 'Kaydediliyor...' : 'Kaydı Tamamla'}

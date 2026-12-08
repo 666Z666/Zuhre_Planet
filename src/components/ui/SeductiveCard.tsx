@@ -2,7 +2,7 @@ import React, { memo } from 'react';
 import { ActivityBadge } from './ActivityBadge';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { Star, MapPin, ShieldCheck } from 'lucide-react';
+import { Star, MapPin } from 'lucide-react';
 import { LipsIcon, SilkBowIcon } from './SensualIcons';
 import { ListingProfile } from '@/types/domain';
 import { useAdminSettings } from '@/contexts/AdminSettingsContext';
@@ -72,17 +72,16 @@ const SeductiveCardComponent = ({ profile, onQuickView, size = 'sm' }: Seductive
   };
 
   return (
-    <motion.div
+    <motion.article
       layoutId={`card-${profile.id}`}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ rotateX, rotateY }}
-      className={`relative w-full rounded-[2.5rem] md:rounded-[3.5rem] group cursor-pointer perspective-1200 preserve-3d transition-all duration-700 ease-out hover:z-50 border border-white/5 will-change-transform ${
+      className={`relative w-full rounded-[2.5rem] md:rounded-[3.5rem] group ${onQuickView ? 'cursor-pointer' : ''} perspective-1200 preserve-3d transition-all duration-700 ease-out hover:z-50 border border-white/5 will-change-transform ${
         isLarge ? 'aspect-[4/5] md:aspect-[1/1] lg:col-span-2 lg:row-span-2' : 
         isMedium ? 'aspect-[4/5] md:aspect-[2/1.5] lg:col-span-2 lg:row-span-1' : 
         'aspect-[4/5] md:aspect-[2/3]'
       }`}
-      onClick={() => onQuickView?.(profile)}
     >
       {/* PREMIUM GLOW */}
       {isVip && settings.showPremiumGlow && (
@@ -115,7 +114,7 @@ const SeductiveCardComponent = ({ profile, onQuickView, size = 'sm' }: Seductive
       )}
       
       {/* MAIN CARD BODY */}
-      <div className={`absolute inset-0 glass-layered border border-white/10 overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.9)] bg-black/60 flex flex-col transition-shadow duration-700 ${isVip ? 'ring-[1px] ring-white/20' : ''}`}>
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-0 glass-layered border border-white/10 overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.9)] bg-black/60 flex flex-col transition-shadow duration-700 ${isVip ? 'ring-[1px] ring-white/20' : ''}`}>
         
         <motion.div 
           className="absolute inset-0 z-50 pointer-events-none mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500"
@@ -140,17 +139,6 @@ const SeductiveCardComponent = ({ profile, onQuickView, size = 'sm' }: Seductive
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0F] via-black/40 to-transparent opacity-100 mix-blend-multiply" />
           
-          {profile.verificationStatus === 'verified' && settings.showVerificationBadge && (
-             <div className="absolute z-30 top-4 left-4 translate-z-30">
-                <div className="relative flex items-center gap-1.5 bg-black/60 backdrop-blur-3xl border border-emerald-500/50 px-3 py-1.5 rounded-2xl shadow-2xl">
-                   <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                   <span className="text-[9px] font-black uppercase tracking-widest text-emerald-400 italic">ONAYLI</span>
-                </div>
-             </div>
-          )}
-
-          <FavoriteButton profileId={profile.id} className="absolute top-4 right-4 z-30" />
-
           <div className="absolute bottom-4 left-4 flex flex-col gap-2 z-20 translate-z-10">
              {isVip && (
                <Badge 
@@ -200,7 +188,16 @@ const SeductiveCardComponent = ({ profile, onQuickView, size = 'sm' }: Seductive
            </div>
         </div>
       </div>
-    </motion.div>
+      {onQuickView && (
+        <button
+          type="button"
+          onClick={() => onQuickView(profile)}
+          aria-label={`${name}, ${profile.district || profile.city} — profili hızlı görüntüle`}
+          className="absolute inset-0 z-20 rounded-[2.5rem] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        />
+      )}
+      <FavoriteButton profileId={profile.id} className="absolute right-4 top-4 z-30" />
+    </motion.article>
   );
 };
 

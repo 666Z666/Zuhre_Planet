@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '@/contexts/AuthContext';
+import { LAUNCH_CITY_NAME } from '@/data/launchRegion';
 
 export type Step = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -17,6 +18,7 @@ export interface FormData {
   age: string;
   city: string;
   district: string;
+  termsAccepted: boolean;
 
   // Step 4: Physical
   height: string;
@@ -54,8 +56,9 @@ export const useEscortRegisterForm = () => {
     password: '',
     phone: '',
     age: '',
-    city: '',
+    city: LAUNCH_CITY_NAME,
     district: '',
+    termsAccepted: false,
     height: '',
     weight: '',
     bodyType: '',
@@ -110,6 +113,11 @@ export const useEscortRegisterForm = () => {
   };
 
   const handleSubmit = async () => {
+    if (!formData.termsAccepted) {
+      setError('Kullanım koşulları ve bilgilendirme metinlerini kabul etmelisiniz.');
+      return;
+    }
+
     if (!isPhoneVerified) {
       setError('Telefon doğrulaması gerekli');
       return;
@@ -125,26 +133,12 @@ export const useEscortRegisterForm = () => {
         password: formData.password,
         role: 'escort',
         phone: formData.phone,
-        // Escort special fields can be added here or in a separate profile creation step
         profile: {
-          age: parseInt(formData.age),
+          age: Number(formData.age),
           city: formData.city,
           district: formData.district,
-          physical: {
-            height: formData.height,
-            weight: formData.weight,
-            bodyType: formData.bodyType,
-            hairColor: formData.hairColor,
-            eyeColor: formData.eyeColor,
-            breastSize: formData.breastSize
-          },
-          services: formData.services,
-          workingPreferences: {
-            workingHours: formData.workingHours,
-            inCall: formData.inCall,
-            outCall: formData.outCall
-          }
-        }
+        },
+        termsAccepted: formData.termsAccepted,
       });
       setLocation('/escort/dashboard');
     } catch (err: unknown) {

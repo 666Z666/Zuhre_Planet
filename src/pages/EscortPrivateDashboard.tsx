@@ -90,7 +90,7 @@ export default function EscortPrivateDashboard() {
               </div>
            </div>
 
-           <nav className="space-y-2 flex-1">
+           <nav aria-label="Partner menüsü" className="space-y-2 flex-1">
               {[
                 { label: 'GENEL BAKIŞ', icon: Home, active: true },
                 { label: 'MESAJLAR', icon: MessageSquare, count: 5 },
@@ -124,7 +124,7 @@ export default function EscortPrivateDashboard() {
         </aside>
 
         {/* Main Content Area */}
-        <main className="flex-1 overflow-x-hidden">
+        <div className="flex-1 overflow-x-hidden">
           
           {/* Header Bar */}
           <header className="px-6 md:px-12 py-10 flex flex-col md:flex-row md:items-center justify-between gap-8 border-b border-white/5 bg-black/20 backdrop-blur-xl">
@@ -266,7 +266,7 @@ export default function EscortPrivateDashboard() {
                </div>
             </div>
           </div>
-        </main>
+        </div>
       </div>
 
       {/* Mobile Nav Overlay (simplified for dashboard) */}

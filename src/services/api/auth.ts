@@ -57,6 +57,7 @@ export interface RegisterRequest {
   phone?: string;
   role: UserRole;
   termsAccepted: boolean;
+  profile?: { age: number; city: string; district: string };
 }
 
 export interface RegisterResponse {

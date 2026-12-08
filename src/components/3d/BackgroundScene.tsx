@@ -1,8 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTheme } from '@/contexts/ThemeContext';
 
-/** three.js (~1 MB) yalnızca gerektiğinde, ayrı bir chunk olarak yüklenir */
-const UniverseScene = lazy(() => import('./UniverseScene'));
+/** Basit ilan vitrini varsayılanı hafiftir; 3D yalnızca açık opt-in ile lazy yüklenir. */
+const UniverseScene = import.meta.env.VITE_ENABLE_3D_BACKGROUND === 'true'
+  ? lazy(() => import('./UniverseScene'))
+  : null;
 
 function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() =>
@@ -44,7 +46,7 @@ export function BackgroundScene() {
 
   const staticBg = <div className="app-background fixed inset-0 -z-50 pointer-events-none" aria-hidden="true" />;
 
-  if (actualTheme !== 'dark' || reducedMotion || !canRender3D) {
+  if (!UniverseScene || actualTheme !== 'dark' || reducedMotion || !canRender3D) {
     return staticBg;
   }
 

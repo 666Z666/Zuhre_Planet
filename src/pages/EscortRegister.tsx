@@ -45,11 +45,6 @@ export default function EscortRegister() {
     setLocation
   } = useEscortRegisterForm();
 
-  const cities = [
-    'İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya',
-    'Adana', 'Mersin', 'Konya', 'Gaziantep', 'Eskişehir'
-  ];
-
   const serviceOptions = [
     'Masaj', 'Fantezi', 'Geyşa Masajı', 'Mutlu Son',
     'Vücut Masajı', 'Aromaterapi', 'Taş Masajı',
@@ -137,7 +132,6 @@ export default function EscortRegister() {
                 <Step3BasicInfo
                   formData={formData}
                   setFormData={setFormData}
-                  cities={cities}
                   onNext={nextStep}
                   onBack={prevStep}
                 />
@@ -169,6 +163,7 @@ export default function EscortRegister() {
               {currentStep === 6 && (
                 <Step6ReviewConfirm
                   formData={formData}
+                  setFormData={setFormData}
                   isLoading={isLoading}
                   onSubmit={handleSubmit}
                   onBack={prevStep}

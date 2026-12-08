@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Ruler, Weight, User, Scissors, Eye, Zap, MapPin, BadgeCheck, Wallet } from 'lucide-react';
 import { useT } from '@/contexts/LanguageContext';
-import { TURKEY_LOCATIONS, getDistrictsByCity } from '@/data/locations';
+import { getRegionalCities, getRegionalDistricts } from '@/data/regionalDirectory';
 import { LipsIcon, MaskIcon, CorsetIcon, SilkBowIcon } from './ui/SensualIcons';
 
 interface FilterOption {
@@ -49,7 +49,7 @@ const filterSections: FilterSection[] = [
     titleKey: 'filters.location',
     icon: MapPin,
     type: 'select',
-    options: TURKEY_LOCATIONS.map(c => ({ id: c.slug, label: c.name, value: c.slug }))
+    options: getRegionalCities().map((city) => ({ id: city.slug, label: city.name, value: city.slug }))
   },
   {
     id: 'activeWithin',
@@ -65,8 +65,7 @@ const filterSections: FilterSection[] = [
   },
   {
     id: 'verified',
-    title: 'Yalnız Doğrulanmış',
-    titleKey: 'filters.verified',
+    title: 'Platform inceleme işareti olanlar',
     icon: BadgeCheck,
     type: 'toggle',
   },
@@ -192,7 +191,7 @@ export const AdvancedFilterPanel: React.FC<AdvancedFilterPanelProps> = ({
 
   const selectedCityDistricts = useMemo(() => {
     if (activeFilters.location) {
-      return typeof activeFilters.location === 'string' ? getDistrictsByCity(activeFilters.location) : [];
+      return typeof activeFilters.location === 'string' ? getRegionalDistricts(activeFilters.location) : [];
     }
     return [];
   }, [activeFilters.location]);
@@ -270,7 +269,9 @@ export const AdvancedFilterPanel: React.FC<AdvancedFilterPanelProps> = ({
                   {section.type === 'toggle' && (
                     <label className="flex items-center justify-between gap-4 pt-2 cursor-pointer">
                       <span className="text-[10px] font-black uppercase tracking-widest text-white/60">
-                        {t('filters.verifiedHint')}
+                        {section.id === 'verified'
+                          ? 'Bu işaret kimlik veya yaş doğrulaması değildir.'
+                          : t('filters.verifiedHint')}
                       </span>
                       <input
                         type="checkbox"

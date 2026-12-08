@@ -82,7 +82,7 @@ interface AuthContextValue {
     role?: AppUserRole;
     phone?: string;
     termsAccepted?: boolean;
-    profile?: unknown;
+    profile?: { age: number; city: string; district: string };
   }) => Promise<void>;
   updateProfile: (data: Partial<User>) => Promise<void>;
   refreshToken: () => Promise<void>;
@@ -204,6 +204,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         role: data.role ?? "customer",
         ...(data.phone ? { phone: data.phone } : {}),
         termsAccepted: data.termsAccepted ?? false,
+        ...(data.profile ? { profile: data.profile } : {}),
       });
       const mappedRole = normalizeUserRole(response.user.role);
       if (!mappedRole) {

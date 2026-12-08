@@ -6,10 +6,9 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Star, MapPin, ShieldCheck, Clock } from 'lucide-react';
+import { Star, MapPin, Info, Clock } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { ListingProfile } from '@/types/domain';
-import { VerifiedBadge } from './VerifiedBadge';
 
 import { useLocation } from 'wouter';
 
@@ -55,9 +54,6 @@ export const StandardCard: React.FC<StandardCardProps> = ({ profile, onQuickView
                 VIP
               </span>
             )}
-            {profile.hasVerifiedBadge && (
-              <VerifiedBadge size="sm" showText={false} />
-            )}
           </div>
           <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full backdrop-blur-2xl border border-white/20 shadow-2xl elevate-1
             ${profile.isOnline ? 'bg-green-500/30' : 'bg-gray-500/30'}`}>
@@ -80,13 +76,13 @@ export const StandardCard: React.FC<StandardCardProps> = ({ profile, onQuickView
               <div className="flex items-center gap-1.5 text-white/80">
                 <MapPin className="w-3.5 h-3.5 text-primary" />
                 <span className="text-[10px] font-black uppercase tracking-[0.1em] italic">
-                  {profile.city || 'İstanbul'}
+                  {profile.city || 'Konum belirtilmemiş'}
                 </span>
               </div>
             </div>
             <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-3xl px-2.5 py-1 rounded-xl border border-white/20 shadow-2xl">
-              <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-              <span className="text-xs font-black italic">{profile.rating || '4.9'}</span>
+              <Star className={`w-3.5 h-3.5 ${profile.rating > 0 ? 'fill-amber-400 text-amber-400' : 'text-white/50'}`} />
+              <span className="text-xs font-black italic">{profile.rating > 0 ? profile.rating.toFixed(1) : 'Puan yok'}</span>
             </div>
           </div>
         </div>
@@ -102,15 +98,17 @@ export const StandardCard: React.FC<StandardCardProps> = ({ profile, onQuickView
             </span>
           </div>
           <span className="text-xl font-black italic text-primary">
-            ₺{profile.rates?.hourly || '5000'}
+            {typeof profile.rates?.hourly === 'number' && profile.rates.hourly > 0
+              ? `₺${profile.rates.hourly.toLocaleString('tr-TR')}`
+              : 'Ücret belirtilmemiş'}
           </span>
         </div>
 
         <div className={`flex items-center gap-2.5 p-3 rounded-2xl border border-dashed elevate-1
           ${isDark ? 'bg-white/5 border-white/20' : 'bg-primary/5 border-primary/30'}`}>
-          <ShieldCheck className="w-4 h-4 text-primary" />
+          <Info className="w-4 h-4 text-primary" aria-hidden="true" />
           <span className={`text-[9px] font-black uppercase tracking-[0.1em] italic leading-tight ${isDark ? 'text-white/40' : 'text-slate-900/50'}`}>  
-            GÜVENİLİR VE DOĞRULANMIŞ PROFİL
+            İLAN BİLGİLERİ KİMLİK VEYA YAŞ DOĞRULAMASI DEĞİLDİR
           </span>
         </div>
 

@@ -144,12 +144,7 @@ export default function Catalog() {
       />
 
       <div className="relative z-20 mt-6 md:-mt-16 mb-10 md:mb-16 px-4">
-        <StoryRingGallery 
-          storyGroups={[
-            { userId: '1', userName: 'Elara', avatar: '/brand/placeholders/portrait-3.svg', tier: 'vip', isVip: true, items: [{ id: 's1', type: 'image', url: '/brand/placeholders/portrait-2.svg', duration: 3 }] },
-            { userId: '2', userName: 'Luna', avatar: '/brand/placeholders/portrait-3.svg', tier: 'platinum', isVip: true, items: [{ id: 's2', type: 'image', url: '/brand/placeholders/portrait-1.svg', duration: 4 }] }
-          ]} 
-        />
+         <StoryRingGallery storyGroups={[]} />
       </div>
 
       {/* Discovery Feed Section (Phase 2 Social Pulse) */}
@@ -157,7 +152,7 @@ export default function Catalog() {
          <DiscoveryFeed />
       </div>
 
-      <main className="max-w-[1920px] mx-auto px-6 md:px-20 py-10 relative z-10">
+      <div className="max-w-[1920px] mx-auto px-6 md:px-20 py-10 relative z-10">
         
         {/* Search & Layout Toggle */}
         <div className="flex flex-col lg:flex-row gap-6 md:gap-8 mb-12 md:mb-24 items-center justify-between border-b border-white/5 pb-10 md:pb-16">
@@ -265,7 +260,7 @@ export default function Catalog() {
             <p className="text-white/40 max-w-md font-black uppercase tracking-widest text-xs italic">Aramanıza uygun hiçbir yıldız bulunamadı. Filtreleri temizlemeyi deneyin.</p>
           </div>
         )}
-      </main>
+      </div>
 
       <AnimatePresence>
         {isFilterOpen && (

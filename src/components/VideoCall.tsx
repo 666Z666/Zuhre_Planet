@@ -483,7 +483,7 @@ export default function VideoCall({
       </header>
 
       {/* Main Video Area */}
-      <main className="flex-1 relative">
+      <div className="flex-1 relative">
         {callStatus === 'ended' ? (
           // Call Ended Screen
           <div className="absolute inset-0 flex items-center justify-center bg-background">
@@ -609,7 +609,7 @@ export default function VideoCall({
             </div>
           </div>
         )}
-      </main>
+      </div>
 
       {/* Bottom Control Bar */}
       <footer className="border-t bg-background/95 backdrop-blur">

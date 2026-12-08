@@ -72,13 +72,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           </div>
         </div>
 
-        <nav className="flex-1 px-4 space-y-2 mt-4">
+        <nav aria-label="Yönetim menüsü" className="flex-1 px-4 space-y-2 mt-4">
           {menuItems.map((item) => {
             const isActive = location === item.href;
             const Icon = item.icon;
             
             return (
-              <Link key={item.href} href={item.href}>
+              <Link key={item.href} href={item.href} aria-current={isActive ? 'page' : undefined}>
                 <div className={`
                   relative flex items-center gap-3 px-5 py-4 rounded-2xl cursor-pointer transition-all duration-500 group
                   ${isActive 
@@ -109,7 +109,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       </aside>
 
       {/* --- MAIN CONTENT --- */}
-      <main className="flex-1 lg:ml-64 p-4 lg:p-8">
+      <div className="flex-1 lg:ml-64 p-4 lg:p-8">
         {/* Header (Mobile Toggle & User Info) */}
         <header className="flex justify-between items-center mb-8 bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
           <h2 className="text-xl font-bold font-orbitron">
@@ -139,7 +139,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </header>
 
         {children}
-      </main>
+      </div>
     </div>
     </DashboardAuthGuard>
   );

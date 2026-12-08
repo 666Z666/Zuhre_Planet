@@ -8,9 +8,8 @@
 
 import React from 'react';
 import { motion, useTransform, useSpring, useMotionValue } from 'framer-motion';
-import { ShieldCheck } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { useLocation } from 'wouter';
-import { LipsIcon, MaskIcon, HeelsIcon } from './ui/SensualIcons';
 
 interface PremiumHeroBannerProps {
   title: string;
@@ -88,8 +87,8 @@ export const PremiumHeroBanner: React.FC<PremiumHeroBannerProps> = ({
             transition={{ duration: 2, ease: "easeOut" }}
             className="inline-flex items-center gap-2.5 sm:gap-4 px-4 sm:px-8 py-2 sm:py-3 rounded-full bg-black/60 border border-primary/40 backdrop-blur-3xl mb-2 shadow-[0_0_50px_rgba(212,175,55,0.2)] max-w-full"
           >
-            <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
-            <span className="text-[9px] sm:text-[11px] font-black uppercase tracking-[0.15em] sm:tracking-[0.35em] text-white italic">18+ DOĞRULANMIŞ VİTRİN & KEŞİF DİZİNİ</span>
+            <Info className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" aria-hidden="true" />
+            <span className="text-[9px] sm:text-[11px] font-black uppercase tracking-[0.15em] sm:tracking-[0.35em] text-white italic">18+ · KULLANICI ÖZ-BEYANI</span>
           </motion.div>
 
           <div className="relative">
@@ -123,16 +122,17 @@ export const PremiumHeroBanner: React.FC<PremiumHeroBannerProps> = ({
           </motion.p>
         </div>
 
-        {/* Stats Section: Premium Seductive Hub */}
+        {/* Age-gate disclosure: self-attestation is not identity or age verification. */}
         <motion.div 
           initial={{ opacity: 0, y: 60 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.5, delay: 1.2 }}
-          className="grid grid-cols-3 gap-2.5 sm:gap-6 md:gap-12 pt-6 md:pt-14 border-t border-white/10"
+          className="mx-auto grid max-w-3xl grid-cols-1 gap-3 pt-6 md:pt-10"
         >
-          <StatComponent icon={<LipsIcon size={24} />} number="81 İL" label="ŞEHİR DİZİNİ" />
-          <StatComponent icon={<HeelsIcon size={24} />} number="18+" label="MODERASYONLU ALAN" color="text-secondary" />
-          <StatComponent icon={<MaskIcon size={24} />} number="7/24" label="DOĞRUDAN ERİŞİM" />
+          <StatComponent icon={<Info size={24} aria-hidden="true" />} number="18+" label="KULLANICI ÖZ-BEYANI" />
+          <p className="mx-auto max-w-2xl text-xs leading-6 text-white/70 sm:text-sm">
+            Yaş kapısı kullanıcının beyanına dayanır; kimlik doğrulaması veya gerçek yaşın bağımsız kontrolü değildir.
+          </p>
         </motion.div>
 
         <motion.div

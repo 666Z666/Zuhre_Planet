@@ -147,8 +147,10 @@ export const PremiumListingCard: React.FC<PremiumListingCardProps> = ({
           {/* Onaylı Badge */}
           {isVerified && (
             <div
+              role="img"
+              aria-label="Platform profil işareti; kimlik veya yaş doğrulaması değildir"
               className="p-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
-              title="Onaylı"
+              title="Platform profil işareti; kimlik veya yaş doğrulaması değildir"
             >
               <Badge size={16} />
             </div>
