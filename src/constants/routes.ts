@@ -8,6 +8,7 @@ export const ROUTES = {
   // Public Routes
   HOME: '/',
   CATALOG: '/catalog',
+  REGIONS: '/bolgeler',
   ESCORT_PROFILE: '/profile/:id',
   LOGIN: '/login',
   ESCORT_LOGIN: '/escort/login',

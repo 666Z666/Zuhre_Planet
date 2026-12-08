@@ -31,6 +31,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { NotificationToast, NotificationCenter } from "@/components/Notifications";
 import { AgeGateOverlay } from "@/components/AgeGateOverlay";
 import { Header } from "@/components/Header";
+import { SkipLink } from "@/components/SkipLink";
 import { BackgroundScene } from "@/components/3d/BackgroundScene";
 import CommandCenter from "@/components/scout/CommandCenter";
 
@@ -50,6 +51,7 @@ const Catalog = lazy(() => import("@/pages/Catalog"));
 const EscortList = lazy(() => import("@/pages/EscortList"));
 const EscortProfile = lazy(() => import("@/pages/EscortProfile"));
 const LocationListings = lazy(() => import("@/pages/LocationListings"));
+const RegionalDirectory = lazy(() => import("@/pages/RegionalDirectory"));
 const ForgotPassword = lazy(() => import("@/pages/auth/ForgotPassword"));
 const ResetPassword = lazy(() => import("@/pages/auth/ResetPassword"));
 
@@ -172,6 +174,9 @@ function AppRouter() {
           <Route path={ROUTES.HOME} component={Home} />
           <Route path={ROUTES.CATALOG} component={Catalog} />
           <Route path="/escorts" component={EscortList} />
+          <Route path={ROUTES.REGIONS} component={RegionalDirectory} />
+          <Route path={`${ROUTES.REGIONS}/:city`} component={RegionalDirectory} />
+          <Route path={`${ROUTES.REGIONS}/:city/:district`} component={RegionalDirectory} />
           {/* /escort/:id'den ÖNCE: aksi halde /escort/login ve /escort/dashboard profil sanılıyordu */}
           <Route path={ROUTES.ESCORT_LOGIN} component={EscortLogin} />
           <Route path={ROUTES.ESCORT_DASHBOARD} component={EscortDashboard} />
@@ -296,6 +301,7 @@ export default function App() {
                       <div className="min-h-screen font-sans antialiased relative selection:bg-secondary/30 text-foreground overflow-x-hidden">
                         {/* Cinematic film grain overlay */}
                         <div className="film-grain" />
+                        <SkipLink />
 
                         {/* Privacy & Security */}
                         <PanicProtocol />
@@ -312,7 +318,7 @@ export default function App() {
 
                         {/* Main Content */}
                         <div className="relative z-10 min-h-screen flex flex-col">
-                          <main className="flex-grow pointer-events-auto" aria-describedby="panic-protocol-description">
+                          <main id="main-content" tabIndex={-1} className="flex-grow pointer-events-auto" aria-describedby="panic-protocol-description">
                             <p id="panic-protocol-description" className="sr-only">
                               Gizlilik için, yazı alanları ve modal pencereler dışında Escape tuşuna iki kez hızlıca basarak sayfadan ayrılabilirsiniz.
                             </p>

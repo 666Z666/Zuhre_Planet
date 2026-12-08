@@ -7,6 +7,7 @@
  */
 
 import { ListingProfile, FilterOptions } from '@/types/domain';
+import { isLaunchLocation } from '@/data/launchRegion';
 import { ApiListingService } from './apiListingService';
 import { resolveListingSource } from './listingSource';
 
@@ -196,9 +197,10 @@ for (const l of MOCK_LISTINGS) l.activity ??= l.isOnline ? 'online' : 'week';
 export class MockListingService implements IListingService {
   async getListings(filters?: FilterOptions): Promise<ListingProfile[]> {
     // Demo modunda da sunucuyla aynı filtre mantığı (bkz. server/lib/listing.ts)
-    if (!filters) return MOCK_LISTINGS;
+    if (!filters) return MOCK_LISTINGS.filter((listing) => isLaunchLocation(listing.city, listing.district));
     const tr = (s?: string) => (s ?? '').toLocaleLowerCase('tr-TR');
     return MOCK_LISTINGS.filter((l) => {
+      if (!isLaunchLocation(l.city, l.district)) return false;
       const price = l.rates?.hourly ?? l.price;
       if (filters.city && tr(l.city) !== tr(filters.city)) return false;
       if (filters.district && tr(l.district) !== tr(filters.district)) return false;
@@ -216,15 +218,15 @@ export class MockListingService implements IListingService {
   }
 
   async getListingBySlug(slug: string): Promise<ListingProfile | null> {
-    return MOCK_LISTINGS.find(l => l.slug === slug) || null;
+    return MOCK_LISTINGS.find(l => l.slug === slug && isLaunchLocation(l.city, l.district)) || null;
   }
 
   async getListingById(id: number | string): Promise<ListingProfile | null> {
-    return MOCK_LISTINGS.find(l => String(l.id) === String(id)) || null;
+    return MOCK_LISTINGS.find(l => String(l.id) === String(id) && isLaunchLocation(l.city, l.district)) || null;
   }
 
   async getFeaturedListings(): Promise<ListingProfile[]> {
-    return MOCK_LISTINGS.filter(l => l.isBoosted);
+    return MOCK_LISTINGS.filter(l => l.isBoosted && isLaunchLocation(l.city, l.district));
   }
 
   async revealContact(_id: number | string, _channel: 'phone' | 'whatsapp'): Promise<{ url: string } | { error: string }> {

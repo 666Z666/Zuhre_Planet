@@ -1,28 +1,26 @@
 /**
- * Şehir / ilçe ilan sayfası — /konum/:city/:district?
+ * İlçe ilan vitrini — /konum/istanbul/:district
  *
- * Rakip analizi (D.3): ilçe kırılımı Türkiye'de gerçek farklılaştırıcı, ama boş ya da
- * az ilanlı sayfalar "doorway page" sayılıp tüm alan adını cezalandırır. Bu yüzden:
- *  - < MIN_LISTINGS_FOR_INDEX ilan → noindex
- *  - VITE_SEO_INDEXING !== 'true' (hukuki onay yok) → her durumda noindex
- *  - Sayfada gerçek sayı ve gerçek ilanlar; uydurma metin yok.
+ * Her desteklenen ilçe ayrı route ve API filtresi kullanır. Şehir kökü yalnızca ilçe dizinidir;
+ * kapsam dışı yollar API çağırmaz ve tüm konum yüzeyleri noindex kalır.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'wouter';
 import { Helmet } from 'react-helmet-async';
-import { MapPin, BadgeCheck, ChevronRight } from 'lucide-react';
+import { ChevronRight, MapPin } from 'lucide-react';
 import { SEOManager } from '@/components/SEOManager';
-import { SeductiveCard } from '@/components/ui/SeductiveCard';
+import { ListingShowcase } from '@/components/home/ListingShowcase';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { listingService } from '@/services/listingService';
-import { resolveCityName, resolveDistrictName, getDistrictsByCity, sameLocation } from '@/data/locations';
-import type { ListingProfile } from '@/types/domain';
 import { useT } from '@/contexts/LanguageContext';
+import { LAUNCH_CITY_NAME, LAUNCH_CITY_SLUG } from '@/data/launchRegion';
+import { getRegionalCity, getRegionalDistricts } from '@/data/regionalDirectory';
+import type { ListingProfile } from '@/types/domain';
 
-export const MIN_LISTINGS_FOR_INDEX = 3;
+const LAUNCH_DISTRICTS = getRegionalDistricts(LAUNCH_CITY_SLUG);
 
-export function locationIndexable(count: number, indexingEnabled: boolean): boolean {
-  return indexingEnabled && count >= MIN_LISTINGS_FOR_INDEX;
+export function locationIndexable(_count: number, _indexingEnabled: boolean): boolean {
+  return false;
 }
 
 export function slugOf(name: string): string {
@@ -30,167 +28,133 @@ export function slugOf(name: string): string {
   return name
     .normalize('NFC')
     .toLocaleLowerCase('tr-TR')
-    .replace(/[çğıöşüâîû]/g, (c) => map[c] ?? c)
+    .replace(/[çğıöşüâîû]/g, (character) => map[character] ?? character)
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
 
-const isVerified = (l: ListingProfile) => Boolean(l.hasVerifiedBadge || l.verificationStatus === 'verified');
-
 export default function LocationListings() {
   const params = useParams<{ city: string; district?: string }>();
   const t = useT();
-  const cityName = resolveCityName(params.city) ?? params.city;
-  const districtName = params.district ? resolveDistrictName(params.city, params.district) : undefined;
+  const city = getRegionalCity(params.city);
+  const district = city && params.district
+    ? LAUNCH_DISTRICTS.find((candidate) => candidate.slug === params.district?.toLocaleLowerCase('tr-TR'))
+    : undefined;
+  const invalidLocation = !city || Boolean(params.district && !district);
+  const isDistrictRoute = Boolean(city && district && !invalidLocation);
+  const placeLabel = district ? `${district.name}, ${LAUNCH_CITY_NAME}` : `${LAUNCH_CITY_NAME} Anadolu Yakası`;
+  const routePath = city
+    ? district ? `/konum/${LAUNCH_CITY_SLUG}/${district.slug}` : `/konum/${LAUNCH_CITY_SLUG}`
+    : undefined;
 
   const [listings, setListings] = useState<ListingProfile[]>([]);
-  const [cityListings, setCityListings] = useState<ListingProfile[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    if (!isDistrictRoute || !district) {
+      setListings([]);
+      setIsLoading(false);
+      return () => { cancelled = true; };
+    }
+
     setIsLoading(true);
-    // Şehrin tüm ilanları: hem bu sayfa hem "diğer ilçeler" bağlantıları için
     listingService
-      .getListings({ city: cityName, limit: 100 })
-      .then((all) => {
-        if (cancelled) return;
-        setCityListings(all);
-        setListings(districtName ? all.filter((l) => sameLocation(l.district, districtName)) : all);
-      })
-      .catch(() => { if (!cancelled) { setCityListings([]); setListings([]); } })
+      .getListings({ city: LAUNCH_CITY_NAME, district: district.name, limit: 100 })
+      .then((results) => { if (!cancelled) setListings(results); })
+      .catch(() => { if (!cancelled) setListings([]); })
       .finally(() => { if (!cancelled) setIsLoading(false); });
+
     return () => { cancelled = true; };
-  }, [cityName, districtName]);
-
-  // Sıralama: doğrulanmış > öne çıkarılmış (sunucuyla aynı kural)
-  const sorted = useMemo(
-    () => [...listings].sort((a, b) =>
-      (isVerified(b) ? 2 : 0) + (b.isBoosted ? 1 : 0) - ((isVerified(a) ? 2 : 0) + (a.isBoosted ? 1 : 0))),
-    [listings],
-  );
-
-  // Aynı şehirde ilanı olan diğer ilçeler (yalnız gerçek arzı olanlara iç bağlantı)
-  const siblingDistricts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const l of cityListings) if (l.district) counts.set(l.district, (counts.get(l.district) ?? 0) + 1);
-    return [...counts.entries()]
-      .filter(([d]) => !sameLocation(d, districtName))
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 24);
-  }, [cityListings, districtName]);
+  }, [district, isDistrictRoute]);
 
   const count = listings.length;
-  const verifiedCount = listings.filter(isVerified).length;
-  const placeLabel = districtName ? `${districtName}, ${cityName}` : cityName;
-  const indexingEnabled = import.meta.env.VITE_SEO_INDEXING === 'true';
-  const indexable = !isLoading && locationIndexable(count, indexingEnabled);
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const citySlug = slugOf(cityName);
-  const path = districtName ? `/konum/${citySlug}/${slugOf(districtName)}` : `/konum/${citySlug}`;
-  const knownCity = getDistrictsByCity(cityName).length > 0;
-
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: t('location.home'), item: `${origin}/` },
-          { '@type': 'ListItem', position: 2, name: cityName, item: `${origin}/konum/${citySlug}` },
-          ...(districtName ? [{ '@type': 'ListItem', position: 3, name: districtName, item: `${origin}${path}` }] : []),
-        ],
-      },
-      {
-        '@type': 'ItemList',
-        name: t('location.listings', { place: placeLabel }),
-        numberOfItems: count,
-        itemListElement: sorted.slice(0, 20).map((l, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          url: `${origin}/escort/${l.id}`,
-          name: l.displayName,
-        })),
-      },
-    ],
+    '@type': 'ItemList',
+    name: t('location.listings', { place: placeLabel }),
+    numberOfItems: count,
+    itemListElement: listings.slice(0, 20).map((listing, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: `${origin}/escort/${listing.id}`,
+      name: listing.displayName,
+    })),
   };
 
   return (
     <div className="min-h-screen bg-transparent pb-40">
       <SEOManager
-        title={t('location.listings', { place: placeLabel })}
-        description={
-          count > 0
-            ? `${t('location.listings', { place: placeLabel })}: ${t('location.active', { count })}${verifiedCount ? `, ${t('location.verified', { count: verifiedCount })}` : ''}.`
-            : t('location.empty', { place: placeLabel })
-        }
-        canonical={`${origin}${path}`}
-        noindex={!indexable}
+        title={district ? t('location.listings', { place: placeLabel }) : `${placeLabel} · İlçe vitrinleri`}
+        description={district && count > 0
+          ? `${t('location.listings', { place: placeLabel })}: ${t('location.active', { count })}.`
+          : `İstanbul Anadolu Yakası'nın 14 ilçe vitrini. Her ilçe ayrı bir ana-site yolunda açılır.`}
+        canonical={routePath}
       />
-      {count > 0 && (
-        <Helmet>
-          <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-        </Helmet>
+      {isDistrictRoute && count > 0 && (
+        <Helmet><script type="application/ld+json">{JSON.stringify(jsonLd)}</script></Helmet>
       )}
 
-      <div className="max-w-7xl mx-auto px-4 pt-28 space-y-10">
-        {/* Breadcrumb */}
-        <nav aria-label={t('filters.location')} className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-white/50">
+      <div className="mx-auto max-w-7xl space-y-10 px-4 pt-28">
+        <nav aria-label="Konum gezinti yolu" className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-white/50">
           <Link href="/" className="hover:text-primary">{t('location.home')}</Link>
-          <ChevronRight className="w-3 h-3" />
-          <Link href={`/konum/${citySlug}`} className="hover:text-primary">{cityName}</Link>
-          {districtName && (<><ChevronRight className="w-3 h-3" /><span className="text-white/80">{districtName}</span></>)}
+          <ChevronRight aria-hidden="true" className="h-3 w-3" />
+          <Link href="/bolgeler" className="hover:text-primary">Bölgeler</Link>
+          {city && <>
+            <ChevronRight aria-hidden="true" className="h-3 w-3" />
+            {district
+              ? <Link href={`/konum/${LAUNCH_CITY_SLUG}`} className="hover:text-primary">İstanbul Anadolu Yakası</Link>
+              : <span aria-current="page" className="text-white/80">İstanbul Anadolu Yakası</span>}
+          </>}
+          {district && <>
+            <ChevronRight aria-hidden="true" className="h-3 w-3" />
+            <span aria-current="page" className="text-white/80">{district.name}</span>
+          </>}
         </nav>
 
         <header className="space-y-3">
-          <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white flex items-center gap-3">
-            <MapPin className="w-8 h-8 text-primary" /> {placeLabel}
+          <h1 className="flex items-center gap-3 text-3xl font-black uppercase tracking-tighter text-white md:text-5xl">
+            <MapPin aria-hidden="true" className="h-8 w-8 text-primary" /> {placeLabel}
           </h1>
-          {!isLoading && (
-            <p className="text-sm font-bold text-white/70 flex flex-wrap items-center gap-4">
-              <span>{t('location.active', { count })}</span>
-              {verifiedCount > 0 && (
-                <span className="inline-flex items-center gap-1 text-emerald-400">
-                  <BadgeCheck className="w-4 h-4" /> {t('location.verified', { count: verifiedCount })}
-                </span>
-              )}
-            </p>
-          )}
-          {!knownCity && !isLoading && (
-            <p className="text-xs text-amber-300">{t('location.unknown')}</p>
-          )}
+          {district && !isLoading && <p className="flex flex-wrap items-center gap-4 text-sm font-bold text-white/70">
+            <span>{t('location.active', { count })}</span>
+          </p>}
+          {invalidLocation && <p role="alert" className="text-sm text-amber-300">Bu yol ilk yayın kapsamındaki 14 ilçe arasında değil. Yalnız İstanbul Anadolu Yakası vitrinleri açıktır.</p>}
         </header>
 
         {isLoading ? (
-          <div className="py-24 flex justify-center"><LoadingSpinner size="lg" /></div>
-        ) : count > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {sorted.map((l) => <SeductiveCard key={l.id} profile={l} />)}
+          <div className="flex justify-center py-24"><LoadingSpinner size="lg" /></div>
+        ) : district && count > 0 ? (
+          <ListingShowcase profiles={listings} />
+        ) : district ? (
+          <div className="space-y-4 py-16 text-center">
+            <p className="font-bold text-white/70">{t('location.empty', { place: placeLabel })}</p>
+            <p className="text-sm text-white/50">Bu ilçe vitrini ayrı bir sayfadır; diğer ilçelerin ilanları burada birleştirilmez.</p>
           </div>
-        ) : (
-          <div className="py-20 text-center space-y-4">
-            <p className="text-white/70 font-bold">{t('location.empty', { place: placeLabel })}</p>
-            <Link href="/catalog" className="inline-block text-primary font-black uppercase tracking-widest text-xs hover:underline">
-              {t('location.browseAll')}
+        ) : invalidLocation ? (
+          <div className="py-10">
+            <Link href="/bolgeler" className="inline-flex min-h-11 items-center rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              Bölge rehberine dön
             </Link>
           </div>
-        )}
-
-        {siblingDistricts.length > 0 && (
-          <section className="space-y-4">
-            <h2 className="text-sm font-black uppercase tracking-widest text-white/60">
-              {t('location.otherDistricts', { city: cityName })}
-            </h2>
-            <ul className="flex flex-wrap gap-2">
-              {siblingDistricts.map(([d, n]) => (
-                <li key={d}>
+        ) : (
+          <section aria-labelledby="district-directory-title" className="space-y-5">
+            <div>
+              <h2 id="district-directory-title" className="text-xl font-bold text-white sm:text-2xl">İlçe vitrini seçin</h2>
+              <p className="mt-2 text-sm leading-6 text-white/60">İlk yayın kapsamındaki 14 ilçe ayrı ana-site yollarında açılır. Burada şehir geneli ilan listesi veya ilan sayısı gösterilmez.</p>
+            </div>
+            <ul className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {LAUNCH_DISTRICTS.map((launchDistrict) => (
+                <li key={launchDistrict.slug}>
                   <Link
-                    href={`/konum/${citySlug}/${slugOf(d)}`}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-white/5 border border-white/10 px-4 py-2 text-xs font-bold text-white/80 hover:border-primary/50"
+                    href={`/konum/${LAUNCH_CITY_SLUG}/${launchDistrict.slug}`}
+                    className="group flex min-h-16 items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-white/85 transition-colors hover:border-primary/45 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    {d} <span className="text-white/40">{n}</span>
+                    <span>{launchDistrict.name} vitrini</span>
+                    <ChevronRight aria-hidden="true" className="h-4 w-4 text-white/40 transition-transform group-hover:translate-x-1" />
                   </Link>
                 </li>
               ))}
